@@ -20,6 +20,7 @@ function notif(t, bahaya) {
 }
 function labelSimpan() {
   const aman = modeServer || store.ok(), el = $("#sumber");
+<<<<<<< HEAD
   if (!el) return;
   el.textContent = aman ? "Status Sistem: Tersinkronisasi" : "Peringatan: Penyimpanan sesi diblokir browser";
   el.className = "badge border " + (aman ? "text-bg-light" : "text-bg-danger");
@@ -46,6 +47,22 @@ async function simpan() {
   } catch (e) {
     notif("Gagal menyimpan perubahan: akses penyimpanan browser diblokir.", true);
   }
+=======
+  el.textContent = infoMuat + " | " + (modeServer ? "Simpan: file JSON (server)" : aman ? "Simpan: localStorage browser" : "PERINGATAN: penyimpanan browser diblokir, perubahan hilang saat refresh");
+  el.className = "badge border " + (aman ? "text-bg-light" : "text-bg-danger");
+}
+async function simpan() { // simpan ke server (jika ada), kalau tidak ke localStorage; tidak pernah melempar error
+  const data = { karyawan, absensi, pengajuan };
+  if (modeServer) {
+    try {
+      const r = await fetch("api/simpan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error(r.status);
+      return notif("Perubahan tersimpan ke file JSON.");
+    } catch (e) { modeServer = false; }
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(data)); notif("Perubahan tersimpan di browser (localStorage)."); }
+  catch (e) { notif("Perubahan TIDAK tersimpan permanen: penyimpanan browser diblokir. Data akan kembali awal saat halaman di-refresh.", true); }
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
   labelSimpan();
 }
 const fmtD = d => d.toLocaleDateString("sv-SE");
@@ -57,7 +74,10 @@ const BADGE = { "Tepat Waktu": "success", Terlambat: "warning", Izin: "info", Sa
 /* ===== Matriks menu & hak akses (RBAC) ===== */
 const MENU = {
   dashboard: { j: "Dashboard Utama", r: "User Manager Admin" },
+<<<<<<< HEAD
   checkin:   { j: "Absensi Karyawan", r: "User Manager Admin" },
+=======
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
   absensi:   { j: "History / Data Absensi", r: "User Manager Admin" },
   pengajuan: { j: "Pengajuan Ketidakhadiran", r: "User Manager Admin" },
   approval:  { j: "Approval Ketidakhadiran", r: "Manager Admin" },
@@ -68,6 +88,7 @@ const boleh = v => MENU[v].r.split(" ").includes(me.role);
 const timScope = () => me.role === "Admin" ? karyawan : me.role === "Manager" ? karyawan.filter(k => k.divisi === me.divisi) : [me];
 const idScope = () => timScope().map(k => k.id);
 const bolehApprove = p => p.kid !== me.id && (me.role === "Admin" || (me.role === "Manager" && divisiK(p.kid) === me.divisi));
+<<<<<<< HEAD
 let streamKamera = null;
 async function aturKamera(nyala) {
   if (!nyala) {
@@ -88,6 +109,8 @@ async function aturKamera(nyala) {
     $("#kamErr").textContent = "Izin kamera ditolak atau perangkat tidak mendukung kamera.";
   }
 }
+=======
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
 
 /* ===== Logika algoritma: keterlambatan & status kehadiran ===== */
 function hitung(a) {
@@ -159,13 +182,18 @@ $("#fLogin").onsubmit = e => {
   sessionStorage.setItem("uid", u.id); me = u; $("#lErr").textContent = ""; $("#lPass").value = ""; mulai();
 };
 document.querySelectorAll(".demo").forEach(b => b.onclick = () => { $("#lEmail").value = b.dataset.email; $("#lPass").value = "123456"; $("#fLogin").requestSubmit(); });
+<<<<<<< HEAD
 $("#btnLogout").onclick = () => { sessionStorage.removeItem("uid"); me = null; aturKamera(false); tampilLogin(); };
+=======
+$("#btnLogout").onclick = () => { sessionStorage.removeItem("uid"); me = null; tampilLogin(); };
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
 function mulai() {
   $("#login").classList.add("d-none"); $("#app").classList.remove("d-none");
   $("#simJam").value = jamKini(); aturAkses(); buka("dashboard");
 }
 function aturAkses() { // bangun sidebar & tampilkan elemen sesuai role
   $("#infoUser").innerHTML = `<strong>${esc(me.nama)}</strong><br><span class="badge text-bg-${BADGE[me.role]}">${me.role}</span> ${esc(me.divisi)}`;
+<<<<<<< HEAD
 
   // Update Header Profil Dinamis di pojok kanan atas
   const inisial = me.nama.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
@@ -173,6 +201,8 @@ function aturAkses() { // bangun sidebar & tampilkan elemen sesuai role
   if ($("#headerUserName")) $("#headerUserName").textContent = me.nama;
   if ($("#headerUserRole")) $("#headerUserRole").textContent = `${me.role} • ${me.divisi}`;
 
+=======
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
   $("#nav").innerHTML = Object.keys(MENU).filter(boleh).map(v => `<button class="nav-btn" data-view="${v}">${MENU[v].j}</button>`).join("");
   document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => buka(b.dataset.view));
   document.querySelectorAll("[data-role]").forEach(el => el.classList.toggle("d-none", !el.dataset.role.split(" ").includes(me.role)));
@@ -180,7 +210,10 @@ function aturAkses() { // bangun sidebar & tampilkan elemen sesuai role
 function buka(v) {
   if (!boleh(v)) v = "dashboard";
   aktif = v;
+<<<<<<< HEAD
   aturKamera(v === "checkin"); // Nyalakan kamera menu absensi checkin
+=======
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
   for (const m in MENU) $("#v-" + m).classList.toggle("d-none", m !== v);
   $("#judul").textContent = MENU[v].j; renderSemua();
@@ -215,6 +248,7 @@ const D = {
     const s = statHari(idScope(), $("#dTgl").value);
     return { head, rows: [["Total Karyawan", s.total], ["Hadir", s.hadir], ["Belum Absen", s.belum], ["Terlambat", s.telat], ["Izin/Sakit/Cuti", s.izin], ["Alpa", s.alpa], ["Pulang Cepat", s.cepat], ["Total Keterlambatan", durasi(s.menit)]] };
   },
+<<<<<<< HEAD
   checkin() {
     const a = absenHariIni();
     return {
@@ -222,6 +256,8 @@ const D = {
       rows: a ? [[a.tanggal, me.nama, a.masuk || "-", a.pulang || "-", hitung(a).status]] : []
     };
   },
+=======
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
   absensi() {
     const d = dataA();
     return { head: ["Tanggal", "Karyawan", "Divisi", "Masuk", "Pulang", "Status", "Terlambat", "Pulang Cepat"], badge: 5, ids: d.map(a => a.id),
@@ -310,13 +346,24 @@ function renderDashboard() {
   }
   $("#dIsi").innerHTML = h;
 }
+<<<<<<< HEAD
 
+=======
+function renderAbsensi() {
+  if (me.role === "User") {
+    const a = absensi.find(x => x.kid === me.id && x.tanggal === hariIni());
+    $("#ciInfo").textContent = a ? `Hari ini: ${a.ket}${a.masuk ? " | masuk " + a.masuk : ""}${a.pulang ? " | pulang " + a.pulang : ""}` : "Belum ada absensi hari ini.";
+  }
+  gambarTabel("absensi", me.role === "Admin" ? id => btn("editA", id, "Ubah") + btn("hapusA", id, "Hapus", "danger") : null);
+}
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
 [["#dTgl", renderDashboard], ["#aCari", renderAbsensi], ["#aTgl", renderAbsensi], ["#aStatus", renderAbsensi], ["#aDivisi", renderAbsensi],
  ["#pStatus", renderSemua], ["#vStatus", renderSemua], ["#rDivisi", renderSemua], ["#fmCari", renderSemua], ["#fmDivisi", renderSemua], ["#fmRole", renderSemua]]
   .forEach(([s, f]) => $(s).oninput = f);
 
 /* ===== Check-In / Check-Out (User) ===== */
 function absenHariIni() { return absensi.find(x => x.kid === me.id && x.tanggal === hariIni()); }
+<<<<<<< HEAD
 
 function renderCheckin() {
   $("#tglHariIni").textContent = hariIni();
@@ -407,6 +454,23 @@ async function prosesAbsenFoto(jenis) {
 
 $("#btnIn").onclick = () => prosesAbsenFoto("masuk");
 $("#btnOut").onclick = () => prosesAbsenFoto("pulang");
+=======
+$("#btnIn").onclick = () => {
+  const jam = $("#simJam").value, a = absenHariIni();
+  if (!jam) return alert("Isi jam simulasi terlebih dahulu.");
+  if (a && a.ket !== "Hadir") return alert("Hari ini berstatus " + a.ket + ", tidak perlu check-in.");
+  if (a && a.masuk) return alert("Anda sudah check-in hari ini.");
+  if (a) a.masuk = jam; else absensi.push({ id: nextId(absensi), kid: me.id, tanggal: hariIni(), ket: "Hadir", masuk: jam, pulang: "" });
+  simpan(); renderSemua();
+};
+$("#btnOut").onclick = () => {
+  const jam = $("#simJam").value, a = absenHariIni();
+  if (!a || !a.masuk) return alert("Anda belum check-in hari ini.");
+  if (a.pulang) return alert("Anda sudah check-out hari ini.");
+  if (toMin(jam) < toMin(a.masuk)) return alert("Jam check-out tidak boleh lebih awal dari jam masuk.");
+  a.pulang = jam; simpan(); renderSemua();
+};
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
 
 /* ===== Absensi CRUD (Admin) ===== */
 const mA = new bootstrap.Modal("#mAbsensi");
@@ -540,7 +604,11 @@ $("#kSimpan").onclick = () => {
 $("#kTambah").onclick = () => bukaK(null);
 
 /* ===== Cetak, PDF, Excel (menu yang sedang aktif) ===== */
+<<<<<<< HEAD
 const FILTER = { dashboard: [["Tanggal", "#dTgl"]], checkin:[], absensi: [["Tanggal", "#aTgl"], ["Status", "#aStatus"], ["Divisi", "#aDivisi"], ["Pencarian", "#aCari"]],
+=======
+const FILTER = { dashboard: [["Tanggal", "#dTgl"]], absensi: [["Tanggal", "#aTgl"], ["Status", "#aStatus"], ["Divisi", "#aDivisi"], ["Pencarian", "#aCari"]],
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
   pengajuan: [["Status", "#pStatus"]], approval: [["Status", "#vStatus"]], report: [["Divisi", "#rDivisi"]], master: [["Divisi", "#fmDivisi"], ["Role", "#fmRole"], ["Pencarian", "#fmCari"]] };
 const waktu = () => new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
 const infoFilter = v => [`Pengguna: ${me.nama} (${me.role})`, ...FILTER[v].filter(([, s]) => $(s).value).map(([l, s]) => l + ": " + $(s).value)];
@@ -568,5 +636,13 @@ $("#btnExcel").onclick = () => {
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, MENU[aktif].j.slice(0, 31));
   XLSX.writeFile(wb, namaFile(judul) + ".xlsx");
 };
+<<<<<<< HEAD
+=======
+$("#btnReset").onclick = async () => {
+  if (me.role !== "Admin" || !confirm("Semua perubahan akan dikembalikan ke data awal. Lanjutkan?")) return;
+  if (modeServer) { try { await fetch("api/reset", { method: "POST" }); } catch (e) {} }
+  muat(true);
+};
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
 
 muat();

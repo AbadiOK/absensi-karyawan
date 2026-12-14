@@ -1,6 +1,10 @@
 """Server sederhana: menyajikan aplikasi + menyimpan perubahan ke file data/*.json (AJAX POST).
 Jalankan:  python server.py   lalu buka http://localhost:8000"""
+<<<<<<< HEAD
 import base64, json, os, shutil, http.server, socketserver
+=======
+import json, os, shutil, http.server, socketserver
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
@@ -34,6 +38,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         p = self.path.split("?")[0]
+<<<<<<< HEAD
         if p == "/api/upload-foto":
             try:
               d = json.loads(
@@ -48,6 +53,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
               return self.kirim({"ok": True, "path": rel_path})
             except Exception as e:
               return self.kirim({"ok": False, "error": str(e)}, 400)
+=======
+>>>>>>> dd4049699b34e9fd6baa5ac0a5fec7c635e636dc
         if p == "/api/simpan":
             try:
                 d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
